@@ -1,5 +1,5 @@
 environment: demo
-released_at: 2026-08-23T12:36:33-06:00
+released_at: 2026-08-23T16:20:02-06:00
 
 api:
   repository: Eguzjimenez/e-commerce-api
@@ -8,7 +8,7 @@ api:
 
 frontend:
   repository: Eguzjimenez/e-commerce
-  ref: 5b1f0dfdfdb6aba803c4697b90fd67a2a892bb31
+  ref: f60f303fdcb5ba7bae8ad2a5bb53e2766e46cae2
   directory: concre_innova_website
 
 database:
