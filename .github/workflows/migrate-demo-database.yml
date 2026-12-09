@@ -6,12 +6,12 @@ on:
       api_ref:
         description: Reviewed API commit SHA containing the migration
         required: true
-        default: 103921a4890b3143f6f28c4dbab9b04432b17b73
+        default: 283f2d2b8b2cff91b331ff96fb3b0475b638dfe5
         type: string
       migration_file:
         description: SQL file name under Concre_Innova_API/Database/Scripts
         required: true
-        default: 20260820_FacturasAdministracion.sql
+        default: 20261209_ClientesFrecuentesFiltros.sql
         type: string
 
 permissions:
