@@ -61,3 +61,38 @@ jobs:
           name: api-test-results
           path: api/**/TestResults/*.trx
           if-no-files-found: error
+
+  validate-frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Read immutable frontend release reference
+        id: release
+        shell: pwsh
+        run: |
+          ./scripts/validate-release.ps1
+          $manifest = Get-Content -Raw config/release-manifest.yml
+          $section = [regex]::Match($manifest, '(?ms)^frontend:\r?\n(?<body>(?:[ \t]+[^\r\n]*\r?\n)+)')
+          $sha = [regex]::Match($section.Groups['body'].Value, '(?m)^\s+ref:\s*([0-9a-f]{40})\s*$').Groups[1].Value
+          if ($sha.Length -ne 40) { throw 'Missing immutable frontend reference.' }
+          "frontend_ref=$sha" >> $env:GITHUB_OUTPUT
+      - uses: actions/checkout@v7
+        with:
+          repository: Eguzjimenez/e-commerce
+          ref: ${{ steps.release.outputs.frontend_ref }}
+          path: frontend
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/concre_innova_website/package-lock.json
+      - name: Build and test the selected frontend release
+        working-directory: frontend/concre_innova_website
+        env:
+          CI: true
+          REACT_APP_API_URL: ${{ vars.API_BASE_URL }}
+        run: |
+          npm ci
+          npm test -- --watchAll=false --runInBand
+          CI=false npm run build

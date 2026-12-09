@@ -6,7 +6,7 @@ on:
       api_ref:
         description: Reviewed API commit SHA containing the migration
         required: true
-        default: d7db6ee10482530bc5773032e345938ef9df04e1
+        default: d18a505e0af1b313d1963d2e98f9f35d980f5713
         type: string
       migration_file:
         description: SQL file name under Concre_Innova_API/Database/Scripts
