@@ -6,12 +6,12 @@ on:
       api_ref:
         description: Reviewed API commit SHA containing the migration
         required: true
-        default: 103921a4890b3143f6f28c4dbab9b04432b17b73
+        default: d7db6ee10482530bc5773032e345938ef9df04e1
         type: string
       migration_file:
         description: SQL file name under Concre_Innova_API/Database/Scripts
         required: true
-        default: 20260820_FacturasAdministracion.sql
+        default: 20261209_ClientesFrecuentesFiltros.sql
         type: string
 
 permissions:
@@ -28,11 +28,14 @@ jobs:
     steps:
       - name: Validate immutable reference and migration name
         shell: bash
+        env:
+          API_REF: ${{ inputs.api_ref }}
+          MIGRATION_FILE: ${{ inputs.migration_file }}
         run: |
           set -euo pipefail
-          [[ "${{ inputs.api_ref }}" =~ ^[0-9a-f]{40}$ ]]
-          [[ "${{ inputs.migration_file }}" =~ ^[0-9]{8}_[A-Za-z0-9]+\.sql$ ]]
-          [[ "${{ inputs.migration_file }}" != *Limpieza* ]]
+          [[ "$API_REF" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$MIGRATION_FILE" =~ ^[0-9]{8}_[A-Za-z0-9_]+\.sql$ ]]
+          [[ "$MIGRATION_FILE" != *Limpieza* ]]
 
       - name: Checkout API migration
         uses: actions/checkout@v4
