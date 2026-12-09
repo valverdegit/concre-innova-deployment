@@ -13,7 +13,7 @@ jobs:
   validate-release:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Validate immutable release references
         shell: pwsh
         run: ./scripts/validate-release.ps1
@@ -21,7 +21,7 @@ jobs:
   validate-bicep:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Compile Bicep
         uses: azure/cli@v2
         with:
@@ -30,7 +30,7 @@ jobs:
   validate-api:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Read immutable API release reference
         id: release
         shell: pwsh
@@ -41,7 +41,7 @@ jobs:
           $sha = [regex]::Match($section.Groups['body'].Value, '(?m)^\s+ref:\s*([0-9a-f]{40})\s*$').Groups[1].Value
           if ($sha.Length -ne 40) { throw 'Missing immutable API reference.' }
           "api_ref=$sha" >> $env:GITHUB_OUTPUT
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: Eguzjimenez/e-commerce-api
           ref: ${{ steps.release.outputs.api_ref }}
