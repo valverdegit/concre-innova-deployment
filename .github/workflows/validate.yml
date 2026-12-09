@@ -26,3 +26,38 @@ jobs:
         uses: azure/cli@v3
         with:
           inlineScript: az bicep build --file infra/main.bicep --stdout > /dev/null
+
+  validate-api:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read immutable API release reference
+        id: release
+        shell: pwsh
+        run: |
+          ./scripts/validate-release.ps1
+          $manifest = Get-Content -Raw config/release-manifest.yml
+          $section = [regex]::Match($manifest, '(?ms)^api:\r?\n(?<body>(?:[ \t]+[^\r\n]*\r?\n)+)')
+          $sha = [regex]::Match($section.Groups['body'].Value, '(?m)^\s+ref:\s*([0-9a-f]{40})\s*$').Groups[1].Value
+          if ($sha.Length -ne 40) { throw 'Missing immutable API reference.' }
+          "api_ref=$sha" >> $env:GITHUB_OUTPUT
+      - uses: actions/checkout@v4
+        with:
+          repository: Eguzjimenez/e-commerce-api
+          ref: ${{ steps.release.outputs.api_ref }}
+          path: api
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Build and test the selected API release
+        run: |
+          dotnet build api/Concre_Innova_API.slnx --configuration Release
+          dotnet test api/Concre_Innova_API.slnx --configuration Release --no-build --logger "trx;LogFileName=api-tests.trx"
+      - name: Upload test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-test-results
+          path: api/**/TestResults/*.trx
+          if-no-files-found: error
