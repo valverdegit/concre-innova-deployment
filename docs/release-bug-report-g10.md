@@ -1,7 +1,7 @@
 # Corrections for BugReportG10
 
 The release manifest selects API `d18a505e0af1b313d1963d2e98f9f35d980f5713`
-and frontend `e12631f582f9e6f36ff8e3e1ee2b5655a0728e68`.
+and frontend `3ea11dec021309fd4a43ca11ac88c73f2aface70`.
 
 - **BUG-001:** Home opens the advisor dialog directly. It no longer navigates
   to the catalog. Home and Catalog share the same advisor dialog and styles.

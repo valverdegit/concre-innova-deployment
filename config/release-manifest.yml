@@ -8,7 +8,7 @@ api:
 
 frontend:
   repository: Eguzjimenez/e-commerce
-  ref: e12631f582f9e6f36ff8e3e1ee2b5655a0728e68
+  ref: 3ea11dec021309fd4a43ca11ac88c73f2aface70
   directory: concre_innova_website
 
 database:
