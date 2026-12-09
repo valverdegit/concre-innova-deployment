@@ -1,14 +1,14 @@
 environment: demo
-released_at: 2026-08-21T01:04:38-06:00
+released_at: 2026-12-09
 
 api:
   repository: Eguzjimenez/e-commerce-api
-  ref: e1fdf9c9a7168ca995fc103d19df1474145c26b8
+  ref: d7db6ee10482530bc5773032e345938ef9df04e1
   project: Concre_Innova_API/Concre_Innova_API.csproj
 
 frontend:
   repository: Eguzjimenez/e-commerce
-  ref: ee931a031c1f90fb1bc85257ca7381cdc12ddcbd
+  ref: 6b117fbfb57294f333dafb2c4dadd01ffc849195
   directory: concre_innova_website
 
 database:
