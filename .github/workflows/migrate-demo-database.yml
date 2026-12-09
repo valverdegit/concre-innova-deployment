@@ -28,11 +28,14 @@ jobs:
     steps:
       - name: Validate immutable reference and migration name
         shell: bash
+        env:
+          API_REF: ${{ inputs.api_ref }}
+          MIGRATION_FILE: ${{ inputs.migration_file }}
         run: |
           set -euo pipefail
-          [[ "${{ inputs.api_ref }}" =~ ^[0-9a-f]{40}$ ]]
-          [[ "${{ inputs.migration_file }}" =~ ^[0-9]{8}_[A-Za-z0-9]+\.sql$ ]]
-          [[ "${{ inputs.migration_file }}" != *Limpieza* ]]
+          [[ "$API_REF" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$MIGRATION_FILE" =~ ^[0-9]{8}_[A-Za-z0-9_]+\.sql$ ]]
+          [[ "$MIGRATION_FILE" != *Limpieza* ]]
 
       - name: Checkout API migration
         uses: actions/checkout@v4
