@@ -10,12 +10,12 @@ on:
       api_ref:
         description: Reviewed API commit SHA
         required: true
-        default: 4b02e24c2946a2dfc0a71fcd65dfde962ecf2d23
+        default: a21453876694463b8a7481fcc4942c9a6e912919
         type: string
       frontend_ref:
         description: Reviewed frontend commit SHA
         required: true
-        default: 6353cddffc2370cf696d5ebf9420630bd5fe68b0
+        default: 66fbfce5337d56eb03e04fb1f7962bb7335d566f
         type: string
 
 permissions:

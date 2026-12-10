@@ -97,6 +97,48 @@ jobs:
           npm test -- --watchAll=false --runInBand
           CI=false npm run build
 
+  validate-purchase-database:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Read API revision
+        id: release
+        shell: pwsh
+        run: |
+          ./scripts/validate-release.ps1
+          $manifest = Get-Content -Raw config/release-manifest.yml
+          $section = [regex]::Match($manifest, '(?ms)^api:\r?\n(?<body>(?:[ \t]+[^\r\n]*\r?\n)+)')
+          $sha = [regex]::Match($section.Groups['body'].Value, '(?m)^\s+ref:\s*([0-9a-f]{40})\s*$').Groups[1].Value
+          "api_ref=$sha" >> $env:GITHUB_OUTPUT
+      - uses: actions/checkout@v7
+        with:
+          repository: Eguzjimenez/e-commerce-api
+          ref: ${{ steps.release.outputs.api_ref }}
+          path: api
+          persist-credentials: false
+      - name: Test purchase and invoice migration twice in isolated SQL Server
+        shell: bash
+        run: |
+          set -euo pipefail
+          password="Qa!$(openssl rand -hex 24)"
+          echo "::add-mask::$password"
+          docker run -d --name purchase-sql -e ACCEPT_EULA=Y -e "MSSQL_SA_PASSWORD=$password" mcr.microsoft.com/mssql/server:2022-latest
+          ready=false
+          for attempt in $(seq 1 30); do
+            if docker exec purchase-sql /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$password" -C -Q 'SELECT 1' >/dev/null 2>&1; then ready=true; break; fi
+            sleep 3
+          done
+          [[ "$ready" == true ]]
+          docker exec purchase-sql /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$password" -C -b -Q 'CREATE DATABASE PurchaseReview'
+          docker cp api/Concre_Innova_API/Database/Tests/CompraFixture.sql purchase-sql:/tmp/fixture.sql
+          docker cp api/Concre_Innova_API/Database/Tests/CompraRegression.sql purchase-sql:/tmp/regression.sql
+          docker cp api/Concre_Innova_API/Database/Scripts/20261210_CorreccionesCompraYFacturas.sql purchase-sql:/tmp/migration.sql
+          docker exec purchase-sql /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$password" -C -b -d PurchaseReview -i /tmp/fixture.sql
+          for attempt in 1 2; do
+            docker exec purchase-sql /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$password" -C -b -d PurchaseReview -i /tmp/migration.sql
+          done
+          docker exec purchase-sql /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$password" -C -b -d PurchaseReview -i /tmp/regression.sql
+
   validate-security-database:
     runs-on: ubuntu-latest
     steps:
