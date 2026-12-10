@@ -3,7 +3,7 @@ released_at: 2026-12-09
 
 api:
   repository: Eguzjimenez/e-commerce-api
-  ref: 46b87c7f0908074dd00804e8ae6dbd0ededcc311
+  ref: 129cdb4a69bc20d215616a0f57a02dbe748f5c5d
   project: Concre_Innova_API/Concre_Innova_API.csproj
 
 frontend:

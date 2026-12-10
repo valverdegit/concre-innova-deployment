@@ -10,7 +10,7 @@ on:
       api_ref:
         description: Reviewed API commit SHA
         required: true
-        default: 46b87c7f0908074dd00804e8ae6dbd0ededcc311
+        default: 129cdb4a69bc20d215616a0f57a02dbe748f5c5d
         type: string
       frontend_ref:
         description: Reviewed frontend commit SHA
@@ -84,10 +84,15 @@ jobs:
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
       - name: Deploy API
-        uses: azure/webapps-deploy@v3
-        with:
-          app-name: ${{ vars.AZURE_API_APP_NAME }}
-          package: api-publish
+        shell: bash
+        env:
+          API_APP_NAME: ${{ vars.AZURE_API_APP_NAME }}
+          RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+        run: |
+          set -euo pipefail
+          (cd api-publish && zip -qr ../api-publish.zip .)
+          az webapp deploy --resource-group "$RESOURCE_GROUP" --name "$API_APP_NAME" \
+            --src-path api-publish.zip --type zip --clean false --restart true --output none
 
       - name: Smoke test API
         shell: bash
