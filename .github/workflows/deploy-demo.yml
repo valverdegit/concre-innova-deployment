@@ -83,7 +83,7 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
-      - name: Verify real SMTP delivery to the project mailbox
+      - name: Verify Gmail authentication without sending a test message
         shell: bash
         env:
           EMAIL_USERNAME: ${{ secrets.EMAIL_USERNAME }}

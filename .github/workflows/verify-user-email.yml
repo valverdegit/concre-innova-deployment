@@ -1,0 +1,27 @@
+name: Verify welcome and password recovery emails
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: concre-innova-email-user-flow-test
+  cancel-in-progress: false
+
+jobs:
+  verify-user-emails:
+    runs-on: ubuntu-latest
+    environment: demo
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Verify real welcome, received code and password recovery
+        env:
+          API_BASE_URL: ${{ vars.API_BASE_URL }}
+          EMAIL_USERNAME: ${{ secrets.EMAIL_USERNAME }}
+          EMAIL_PASSWORD: ${{ secrets.EMAIL_PASSWORD }}
+        run: python3 scripts/verify-user-email-flows.py

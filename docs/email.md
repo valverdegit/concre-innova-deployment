@@ -14,10 +14,19 @@ publicar la API. Las siguientes ejecuciones conservan esta configuracion y el
 provisionamiento Bicep usa los mismos valores; no se vuelve al sandbox.
 El password se pasa mediante un archivo temporal que se elimina al terminar.
 
-Cada deploy envia un solo correo de prueba **a la misma cuenta del proyecto**,
-con asunto `Prueba SMTP de Concre Innova`; no envia pruebas a clientes.
-La aceptacion SMTP confirma que Gmail acepto el mensaje. Revisar Entrada o Spam
-para comprobar su ubicacion final.
+El deploy verifica la autenticacion SMTP sin enviar mensajes genericos de prueba.
+Los correos de la aplicacion se envian al destinatario de cada accion:
+
+- Registro de cliente: bienvenida al correo que ingreso ese cliente.
+- Recuperar contraseña: codigo de seis digitos al correo de esa cuenta.
+- Restablecimiento completado: confirmacion al correo del mismo usuario.
+
+El workflow manual `Verify welcome and password recovery emails` verifica el flujo
+completo contra la API publicada. Crea una cuenta temporal con un alias Gmail del
+proyecto, comprueba en la bandeja que llegaron bienvenida y codigo, utiliza ese
+codigo y prueba el inicio de sesion con la nueva contraseña. Solo consulta los
+mensajes de ese alias y no registra contraseñas, tokens ni codigos. No se ejecuta
+automaticamente con cada deploy; cada ejecucion manual agrega una cuenta de prueba.
 
 Los codigos de recuperacion van al correo registrado de cada usuario. Las cuentas
 ficticias o con direcciones que nadie controla no podran recibirlos. La API usa el
