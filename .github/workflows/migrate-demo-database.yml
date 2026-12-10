@@ -6,12 +6,12 @@ on:
       api_ref:
         description: Reviewed API commit SHA containing the migration
         required: true
-        default: d18a505e0af1b313d1963d2e98f9f35d980f5713
+        default: 46b87c7f0908074dd00804e8ae6dbd0ededcc311
         type: string
       migration_file:
         description: SQL file name under Concre_Innova_API/Database/Scripts
         required: true
-        default: 20261209_ClientesFrecuentesFiltros.sql
+        default: 20261209_SeguridadCredencialesYSesiones.sql
         type: string
 
 permissions:
@@ -26,6 +26,16 @@ jobs:
     runs-on: ubuntu-latest
     environment: demo
     steps:
+      - name: Checkout reviewed deployment configuration
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Require manifest-approved revisions
+        shell: pwsh
+        env:
+          INPUT_API_REF: ${{ inputs.api_ref }}
+        run: ./scripts/validate-inputs.ps1
+
       - name: Validate immutable reference and migration name
         shell: bash
         env:
