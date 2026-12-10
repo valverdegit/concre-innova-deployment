@@ -81,13 +81,14 @@ jobs:
           # Azure SQL serverless can need longer than the default login timeout
           # while waking up. Probe before executing any migration batches.
           $connection = [Microsoft.Data.SqlClient.SqlConnectionStringBuilder]::new($env:DATABASE_CONNECTION_STRING)
-          $connection.ConnectTimeout = 120
-          $connection.ConnectRetryCount = 3
-          $connection.ConnectRetryInterval = 10
+          $connection.set_ConnectTimeout(120)
+          $connection.set_ConnectRetryCount(3)
+          $connection.set_ConnectRetryInterval(10)
+          $migrationConnectionString = $connection.get_ConnectionString()
           $ready = $false
           for ($attempt = 1; $attempt -le 3; $attempt++) {
             try {
-              Invoke-Sqlcmd -ConnectionString $connection.ConnectionString -Query 'SELECT 1 AS Ready' -QueryTimeout 120 -AbortOnError | Out-Null
+              Invoke-Sqlcmd -ConnectionString $migrationConnectionString -Query 'SELECT 1 AS Ready' -QueryTimeout 120 -AbortOnError | Out-Null
               $ready = $true
               break
             } catch {
@@ -99,13 +100,13 @@ jobs:
           if (-not $ready) { throw 'Azure SQL is unavailable; migration was not started.' }
 
           Invoke-Sqlcmd `
-            -ConnectionString $connection.ConnectionString `
+            -ConnectionString $migrationConnectionString `
             -InputFile $migrationPath `
             -AbortOnError `
             -QueryTimeout 120
 
           if ($env:MIGRATION_FILE -eq '20261209_SeguridadCredencialesYSesiones.sql') {
-            Invoke-Sqlcmd -ConnectionString $connection.ConnectionString -InputFile scripts/verify-security-migration.sql -AbortOnError -QueryTimeout 120
+            Invoke-Sqlcmd -ConnectionString $migrationConnectionString -InputFile scripts/verify-security-migration.sql -AbortOnError -QueryTimeout 120
           }
 
           "Applied migration: $($env:MIGRATION_FILE)" >> $env:GITHUB_STEP_SUMMARY
