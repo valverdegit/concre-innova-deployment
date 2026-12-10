@@ -6,12 +6,12 @@ on:
       api_ref:
         description: Reviewed API commit SHA containing the migration
         required: true
-        default: a21453876694463b8a7481fcc4942c9a6e912919
+        default: 4592abbf2ac1277a03045eade45c83bfc46c1083
         type: string
       migration_file:
         description: SQL file name under Concre_Innova_API/Database/Scripts
         required: true
-        default: 20261210_CorreccionesCompraYFacturas.sql
+        default: 20261210_SeguridadDisenoRolesYPrivacidad.sql
         type: string
 
 permissions:
@@ -107,6 +107,10 @@ jobs:
 
           if ($env:MIGRATION_FILE -eq '20261209_SeguridadCredencialesYSesiones.sql') {
             Invoke-Sqlcmd -ConnectionString $migrationConnectionString -InputFile scripts/verify-security-migration.sql -AbortOnError -QueryTimeout 120
+          }
+
+          if ($env:MIGRATION_FILE -eq '20261210_SeguridadDisenoRolesYPrivacidad.sql') {
+            Invoke-Sqlcmd -ConnectionString $migrationConnectionString -InputFile scripts/verify-design-migration.sql -AbortOnError -QueryTimeout 120
           }
 
           "Applied migration: $($env:MIGRATION_FILE)" >> $env:GITHUB_STEP_SUMMARY

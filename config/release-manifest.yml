@@ -3,12 +3,12 @@ released_at: 2026-12-10
 
 api:
   repository: Eguzjimenez/e-commerce-api
-  ref: a21453876694463b8a7481fcc4942c9a6e912919
+  ref: 4592abbf2ac1277a03045eade45c83bfc46c1083
   project: Concre_Innova_API/Concre_Innova_API.csproj
 
 frontend:
   repository: Eguzjimenez/e-commerce
-  ref: f96ec281d50d551d331a66f4e301c8ccabf32b92
+  ref: b3187f374d0ac4ff5abca85c8982341fac0d6171
   directory: concre_innova_website
 
 database:
@@ -17,3 +17,4 @@ database:
   ownership: external
   initial_deployment: full-script-or-bacpac
   migration_source: Concre_Innova_API/Database/Scripts
+  required_migration: 20261210_SeguridadDisenoRolesYPrivacidad.sql
