@@ -81,3 +81,7 @@ The workflow:
 ## 6. Validate
 
 Complete `docs/demo-checklist.md` and record the URLs in the release notes.
+
+## Correo con Gmail
+
+`EMAIL_USERNAME` y `EMAIL_PASSWORD` del entorno `demo` corresponden a Gmail y su contraseña de aplicacion. El deploy verifica SMTP y aplica la configuracion en Azure. Ver [email.md](email.md).

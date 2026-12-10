@@ -61,3 +61,7 @@ The existing database in `Predestinador` is excluded from cleanup.
 ## Security
 
 No secret belongs in Git. See [`SECURITY.md`](SECURITY.md).
+
+## Correo real
+
+El proyecto envia correos desde Gmail. Consulta [la configuracion y prueba SMTP](docs/email.md).
