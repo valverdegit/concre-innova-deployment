@@ -15,7 +15,7 @@ on:
       frontend_ref:
         description: Reviewed frontend commit SHA
         required: true
-        default: 3bb48e2bf149e7a033b615b42da7ccc253436fad
+        default: f96ec281d50d551d331a66f4e301c8ccabf32b92
         type: string
 
 permissions:
