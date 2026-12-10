@@ -1,5 +1,9 @@
 name: Provision demo infrastructure
 
+env:
+  INPUT_LOCATION: ${{ inputs.location }}
+  INPUT_NAME_PREFIX: ${{ inputs.name_prefix }}
+
 on:
   workflow_dispatch:
     inputs:
@@ -31,6 +35,13 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Validate resource inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$INPUT_LOCATION" =~ ^[a-z][a-z0-9]{1,30}$ ]]
+          [[ "$INPUT_NAME_PREFIX" =~ ^[a-z][a-z0-9]{2,18}$ ]]
+
       - name: Sign in to Azure with OIDC
         uses: azure/login@v3
         with:
@@ -39,7 +50,7 @@ jobs:
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
       - name: Create resource group
-        run: az group create --name "$RESOURCE_GROUP" --location "${{ inputs.location }}" --tags application=concre-innova environment=demo purpose=student-demo
+        run: az group create --name "$RESOURCE_GROUP" --location "${INPUT_LOCATION}" --tags application=concre-innova environment=demo purpose=student-demo
 
       - name: Deploy Azure resources
         id: deploy
@@ -58,9 +69,9 @@ jobs:
             --resource-group "$RESOURCE_GROUP" \
             --template-file infra/main.bicep \
             --parameters \
-              namePrefix="${{ inputs.name_prefix }}" \
+              namePrefix="${INPUT_NAME_PREFIX}" \
               environmentName=demo \
-              location="${{ inputs.location }}" \
+              location="${INPUT_LOCATION}" \
               databaseConnectionString="$DATABASE_CONNECTION_STRING" \
               jwtKey="$JWT_KEY" \
               emailUsername="$EMAIL_USERNAME" \

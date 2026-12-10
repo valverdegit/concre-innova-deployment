@@ -1,5 +1,8 @@
 name: Destroy demo environment
 
+env:
+  INPUT_CONFIRMATION: ${{ inputs.confirmation }}
+
 on:
   workflow_dispatch:
     inputs:
@@ -22,7 +25,7 @@ jobs:
       - name: Validate confirmation
         shell: bash
         run: |
-          if [[ "${{ inputs.confirmation }}" != 'DELETE' ]]; then
+          if [[ "${INPUT_CONFIRMATION}" != 'DELETE' ]]; then
             echo 'Confirmation must be DELETE.' >&2
             exit 1
           fi

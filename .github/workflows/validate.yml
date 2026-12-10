@@ -96,3 +96,57 @@ jobs:
           npm ci
           npm test -- --watchAll=false --runInBand
           CI=false npm run build
+
+  validate-security-database:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Read API reference
+        id: release
+        shell: pwsh
+        run: |
+          ./scripts/validate-release.ps1
+          $manifest = Get-Content -Raw config/release-manifest.yml
+          $section = [regex]::Match($manifest, '(?ms)^api:\r?\n(?<body>(?:[ \t]+[^\r\n]*\r?\n)+)')
+          $sha = [regex]::Match($section.Groups['body'].Value, '(?m)^\s+ref:\s*([0-9a-f]{40})\s*$').Groups[1].Value
+          "api_ref=$sha" >> $env:GITHUB_OUTPUT
+      - uses: actions/checkout@v7
+        with:
+          repository: Eguzjimenez/e-commerce-api
+          ref: ${{ steps.release.outputs.api_ref }}
+          path: api
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - name: Start isolated SQL Server and apply migration twice
+        shell: bash
+        run: |
+          set -euo pipefail
+          password="Qa!$(openssl rand -hex 24)"
+          echo "::add-mask::$password"
+          echo "TEST_SQL_PASSWORD=$password" >> "$GITHUB_ENV"
+          docker run -d --name security-sql -e ACCEPT_EULA=Y -e "MSSQL_SA_PASSWORD=$password" -p 127.0.0.1:1433:1433 mcr.microsoft.com/mssql/server:2022-latest
+          ready=false
+          for attempt in $(seq 1 30); do
+            if docker exec security-sql /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$password" -C -Q 'SELECT 1' >/dev/null 2>&1; then ready=true; break; fi
+            sleep 3
+          done
+          [[ "$ready" == true ]]
+          docker cp scripts/security-test-fixture.sql security-sql:/tmp/fixture.sql
+          docker cp api/Concre_Innova_API/Database/Scripts/20261209_SeguridadCredencialesYSesiones.sql security-sql:/tmp/migration.sql
+          docker exec security-sql /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$password" -C -b -i /tmp/fixture.sql
+          for attempt in 1 2; do
+            docker exec security-sql /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$password" -C -b -d SecurityReview -i /tmp/migration.sql
+          done
+      - name: Test credential upgrades and session revocation
+        shell: bash
+        run: |
+          export SECURITY_TEST_SQL="Server=127.0.0.1,1433;Database=SecurityReview;User ID=sa;Password=$TEST_SQL_PASSWORD;Encrypt=True;TrustServerCertificate=True"
+          dotnet test api/Concre_Innova_API.slnx --configuration Release --filter FullyQualifiedName~SecurityDatabaseIntegrationTests --logger 'trx;LogFileName=security-sql.trx'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: security-sql-tests
+          path: api/**/TestResults/*.trx
+          if-no-files-found: warn
