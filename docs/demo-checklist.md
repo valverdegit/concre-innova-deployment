@@ -14,7 +14,7 @@
 - [ ] Client, seller and administrator permissions are enforced by the API.
 - [ ] Cart, checkout, orders and quotations persist after browser refresh.
 - [ ] Uploaded images remain available during the demonstration.
-- [ ] Email behavior is understood as Mailtrap Sandbox testing.
+- [ ] Gmail SMTP sends a real test email and password recovery reaches the registered mailbox.
 
 ## Recovery
 

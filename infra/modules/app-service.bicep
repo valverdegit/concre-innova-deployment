@@ -93,7 +93,7 @@ resource app 'Microsoft.Web/sites@2024-04-01' = {
         }
         {
           name: 'EmailSettings__UseSsl'
-          value: 'true'
+          value: 'false'
         }
       ]
       connectionStrings: [

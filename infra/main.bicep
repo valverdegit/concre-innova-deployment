@@ -24,9 +24,9 @@ param emailUsername string = ''
 @secure()
 param emailPassword string = ''
 
-param emailHost string = 'sandbox.smtp.mailtrap.io'
-param emailPort int = 2525
-param emailSender string = 'no-reply@concreinnova.com'
+param emailHost string = 'smtp.gmail.com'
+param emailPort int = 587
+param emailSender string = 'innovaconcre@gmail.com'
 
 var normalizedPrefix = toLower(replace(namePrefix, '-', ''))
 var suffix = uniqueString(subscription().subscriptionId, resourceGroup().id)
