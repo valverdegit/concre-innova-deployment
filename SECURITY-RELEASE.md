@@ -18,11 +18,17 @@ sirven por el mismo controlador autenticado. El frontend pide estos archivos con
 Bearer y presenta una URL temporal del navegador. Conservar el almacenamiento
 persistente de ambos directorios al desplegar para no perder adjuntos.
 
-El repositorio deja de incluir filas exportadas de clientes, credenciales,
-pedidos y otros datos transaccionales. Las versiones antiguas en Git conservan
-esas filas: la eliminación del historial requiere un trabajo coordinado de
-reescritura de ramas y clones. Si esas credenciales se usaron fuera de la demo,
-deben rotarse; eliminar el archivo actual no revoca copias previas.
+Se depuraron las filas SQL exportadas del historial de las 13 ramas de la API.
+El nuevo SHA de main conserva exactamente el arbol de codigo de la version
+revisada anterior. Los colaboradores deben clonar de nuevo; no deben fusionar
+ni volver a publicar el historial anterior. Los PR y caches internos de GitHub
+pueden conservar los objetos antiguos: su retirada requiere GitHub Support.
+Si esas credenciales se usaron fuera de la demo, deben rotarse; la limpieza no
+revoca copias descargadas previamente.
+
+El deploy de API usa explicitamente `az webapp deploy --clean false` para
+conservar los adjuntos existentes. La migracion espera el arranque de Azure SQL
+serverless antes de ejecutar SQL y verifica el esquema al terminar.
 
 Los JWT siguen en almacenamiento local; la política CSP reduce la superficie
 de scripts, pero no convierte ese almacenamiento en una cookie HttpOnly.

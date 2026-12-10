@@ -6,7 +6,7 @@ on:
       api_ref:
         description: Reviewed API commit SHA containing the migration
         required: true
-        default: 46b87c7f0908074dd00804e8ae6dbd0ededcc311
+        default: 129cdb4a69bc20d215616a0f57a02dbe748f5c5d
         type: string
       migration_file:
         description: SQL file name under Concre_Innova_API/Database/Scripts
@@ -78,10 +78,34 @@ jobs:
           Install-Module SqlServer -Scope CurrentUser -Force
           Import-Module SqlServer
 
+          # Azure SQL serverless can need longer than the default login timeout
+          # while waking up. Probe before executing any migration batches.
+          $connection = [Microsoft.Data.SqlClient.SqlConnectionStringBuilder]::new($env:DATABASE_CONNECTION_STRING)
+          $connection.ConnectTimeout = 120
+          $connection.ConnectRetryCount = 3
+          $connection.ConnectRetryInterval = 10
+          $ready = $false
+          for ($attempt = 1; $attempt -le 3; $attempt++) {
+            try {
+              Invoke-Sqlcmd -ConnectionString $connection.ConnectionString -Query 'SELECT 1 AS Ready' -QueryTimeout 120 -AbortOnError | Out-Null
+              $ready = $true
+              break
+            } catch {
+              if ($attempt -eq 3) { throw }
+              Write-Host 'Waiting for Azure SQL to accept connections.'
+              Start-Sleep -Seconds 10
+            }
+          }
+          if (-not $ready) { throw 'Azure SQL is unavailable; migration was not started.' }
+
           Invoke-Sqlcmd `
-            -ConnectionString $env:DATABASE_CONNECTION_STRING `
+            -ConnectionString $connection.ConnectionString `
             -InputFile $migrationPath `
             -AbortOnError `
             -QueryTimeout 120
+
+          if ($env:MIGRATION_FILE -eq '20261209_SeguridadCredencialesYSesiones.sql') {
+            Invoke-Sqlcmd -ConnectionString $connection.ConnectionString -InputFile scripts/verify-security-migration.sql -AbortOnError -QueryTimeout 120
+          }
 
           "Applied migration: $($env:MIGRATION_FILE)" >> $env:GITHUB_STEP_SUMMARY
