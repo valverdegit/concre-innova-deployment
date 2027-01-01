@@ -56,7 +56,7 @@ jobs:
           dotnet test api/Concre_Innova_API.slnx --configuration Release --no-build --logger "trx;LogFileName=api-tests.trx"
       - name: Upload test evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: api-test-results
           path: api/**/TestResults/*.trx
@@ -186,7 +186,7 @@ jobs:
         run: |
           export SECURITY_TEST_SQL="Server=127.0.0.1,1433;Database=SecurityReview;User ID=sa;Password=$TEST_SQL_PASSWORD;Encrypt=True;TrustServerCertificate=True"
           dotnet test api/Concre_Innova_API.slnx --configuration Release --filter FullyQualifiedName~SecurityDatabaseIntegrationTests --logger 'trx;LogFileName=security-sql.trx'
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: security-sql-tests
